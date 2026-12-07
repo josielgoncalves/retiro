@@ -76,4 +76,30 @@ class DashboardReportTest extends TestCase
         $this->assertStringContainsString('CasalRetiroA', $csv);
         $this->assertStringNotContainsString('CasalRetiroB', $csv);
     }
+
+    public function test_billing_export_only_includes_active_couples_of_the_requested_retreat(): void
+    {
+        $retreat = Retreat::factory()->create();
+        $active = Enrollment::factory()->create(['retreat_id' => $retreat->id]);
+        $active->couple->update([
+            'financial_responsible_cpf' => '01234567890',
+            'congregation' => '=1+1',
+        ]);
+        $cancelled = Enrollment::factory()->create([
+            'retreat_id' => $retreat->id,
+            'status' => Enrollment::STATUS_CANCELLED,
+        ]);
+        $cancelled->couple->update(['congregation' => 'CongregacaoCancelada']);
+        $other = Enrollment::factory()->create();
+        $other->couple->update(['congregation' => 'CongregacaoOutroRetiro']);
+
+        $response = $this->actingAs($this->admin)->get("/api/v1/reports/billing/export?retreat_id={$retreat->id}");
+        $response->assertOk()->assertDownload("fichas-para-boletos-{$retreat->id}.csv");
+        $csv = $response->streamedContent();
+
+        $this->assertStringContainsString('012.345.678-90', $csv);
+        $this->assertStringContainsString("'=1+1", $csv);
+        $this->assertStringNotContainsString('CongregacaoCancelada', $csv);
+        $this->assertStringNotContainsString('CongregacaoOutroRetiro', $csv);
+    }
 }

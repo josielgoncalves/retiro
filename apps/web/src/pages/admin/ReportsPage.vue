@@ -15,6 +15,7 @@
         @update:model-value="load"
       />
       <q-btn color="primary" outline icon="download" label="Exportar CSV" @click="exportCsv" :disable="!retreatId" />
+      <q-btn color="primary" outline icon="download" label="Exportar fichas para boletos" @click="exportBilling" :disable="!retreatId" :loading="exportingBilling" />
     </div>
 
     <q-card class="card--soft q-mb-md" v-if="report">
@@ -54,6 +55,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import { useQuasar } from 'quasar';
 import { api } from '@/boot/axios';
 import { formatCents, formatDate } from '@/utils/format';
 
@@ -74,6 +76,8 @@ interface Report {
 const retreatOptions = ref<Array<{ label: string; value: number }>>([]);
 const retreatId = ref<number | null>(null);
 const report = ref<Report | null>(null);
+const exportingBilling = ref(false);
+const $q = useQuasar();
 
 const columns = [
   { name: 'couple_name', label: 'Casal', field: 'couple_name', align: 'left' as const },
@@ -91,14 +95,31 @@ async function load() {
 }
 
 async function exportCsv() {
-  const response = await api.get('/reports/financial/export', {
-    params: { retreat_id: retreatId.value },
+  await downloadCsv('/reports/financial/export', 'relatorio-financeiro');
+}
+
+async function exportBilling() {
+  exportingBilling.value = true;
+  try {
+    await downloadCsv('/reports/billing/export', 'fichas-para-boletos');
+  } catch {
+    $q.notify({ type: 'negative', message: 'Não foi possível exportar as fichas para boletos.' });
+  } finally {
+    exportingBilling.value = false;
+  }
+}
+
+async function downloadCsv(endpoint: string, filename: string) {
+  const selectedRetreat = retreatId.value;
+  if (!selectedRetreat) return;
+  const response = await api.get(endpoint, {
+    params: { retreat_id: selectedRetreat },
     responseType: 'blob',
   });
   const url = window.URL.createObjectURL(new Blob([response.data]));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `relatorio-financeiro-${retreatId.value}.csv`;
+  link.download = `${filename}-${selectedRetreat}.csv`;
   link.click();
   window.URL.revokeObjectURL(url);
 }

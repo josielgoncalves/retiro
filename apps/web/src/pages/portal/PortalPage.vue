@@ -97,7 +97,7 @@
       <q-card v-if="data.retreat.pix_key || data.retreat.receipt_whatsapp" class="card--soft q-mb-md">
         <q-card-section>
           <div class="text-subtitle1 text-weight-medium">Pagamento</div>
-          <div v-if="data.retreat.pix_key" class="q-mt-sm">
+          <div v-if="data.retreat.payment_method !== 'boleto' && data.retreat.pix_key" class="q-mt-sm">
             <div class="text-caption text-muted">Chave PIX{{ data.retreat.pix_beneficiary_name ? ` · ${data.retreat.pix_beneficiary_name}` : '' }}</div>
             <div class="row items-center no-wrap q-gutter-sm">
               <div class="text-weight-medium ellipsis">{{ data.retreat.pix_key }}</div>
@@ -105,14 +105,18 @@
             </div>
           </div>
           <q-btn
-            v-if="data.retreat.receipt_whatsapp"
+            v-if="data.retreat.payment_method !== 'boleto' && data.retreat.receipt_whatsapp"
             class="q-mt-md"
             color="positive"
             icon="chat"
             label="Enviar comprovante pelo WhatsApp"
             @click="sendReceiptByWhatsApp"
           />
-          <div v-if="data.retreat.receipt_whatsapp" class="text-caption text-muted q-mt-xs">O comprovante será enviado manualmente. O portal não registra pagamentos automaticamente.</div>
+          <div v-if="data.retreat.payment_method !== 'boleto' && data.retreat.receipt_whatsapp" class="text-caption text-muted q-mt-xs">O comprovante será enviado manualmente. O portal não registra pagamentos automaticamente.</div>
+          <div v-if="data.retreat.payment_method === 'boleto' && data.retreat.receipt_whatsapp" class="q-mt-md">
+            <div>Ainda não recebeu seu boleto? Solicite pelo WhatsApp {{ data.retreat.receipt_whatsapp }}.</div>
+            <q-btn flat color="primary" icon="chat" label="Solicitar boleto pelo WhatsApp" @click="contactPaymentTeam('boleto')" />
+          </div>
         </q-card-section>
       </q-card>
 
@@ -177,6 +181,7 @@ interface PortalData {
     end_date: string | null;
     location: string | null;
     cover_image_url: string | null;
+    payment_method?: 'pix' | 'boleto';
     pix_key_type: string | null;
     pix_key: string | null;
     pix_beneficiary_name: string | null;
@@ -238,10 +243,17 @@ async function copyPixKey() {
 }
 
 function sendReceiptByWhatsApp() {
+  contactPaymentTeam('comprovante');
+}
+
+function contactPaymentTeam(purpose: 'comprovante' | 'boleto') {
   if (!data.value?.retreat.receipt_whatsapp) return;
   const phone = normalizePhoneForWhatsApp(data.value.retreat.receipt_whatsapp);
   const coupleName = `${data.value.couple.partner_one_name} e ${data.value.couple.partner_two_name}`;
-  const message = `Olá! Somos ${coupleName}. Segue o comprovante referente ao ${data.value.retreat.name}.`;
+  const retreatName = data.value.retreat.name;
+  const message = purpose === 'boleto'
+    ? `Olá! Somos ${coupleName}. Ainda não recebemos o boleto do ${retreatName}. Poderiam nos enviar, por favor?`
+    : `Olá! Somos ${coupleName}. Segue o comprovante referente ao ${retreatName}.`;
   window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
 }
 

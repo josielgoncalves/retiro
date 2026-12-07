@@ -37,7 +37,7 @@ Ações sensíveis são registradas em `audit_logs` (usuário, IP, ação, dados
 
 ## Dados pessoais
 
-Não são coletados CPF nem outros documentos de identificação — fora de escopo por decisão explícita do projeto. Campos pessoais limitados a nomes, telefone e e-mail do casal.
+O painel administrativo coleta o CPF do responsável financeiro para emissão de boletos. O CPF é criptografado no banco e disponibilizado no detalhe administrativo do casal e na exportação de fichas para boletos. O portal privado e o relatório financeiro não incluem esse campo.
 
 ## Exportação CSV
 

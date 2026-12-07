@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Couple;
 use App\Models\Enrollment;
 use App\Models\Installment;
 use App\Models\Retreat;
@@ -81,6 +82,40 @@ class ReportController extends Controller
 
             fclose($handle);
         }, 200, $headers);
+    }
+
+    public function billingExport(Request $request)
+    {
+        $retreat = $this->resolveRetreat($request);
+        $couples = Couple::whereHas('enrollments', fn ($query) => $query
+            ->where('retreat_id', $retreat->id)
+            ->where('status', Enrollment::STATUS_ACTIVE))
+            ->orderBy('partner_one_name')
+            ->orderBy('id');
+
+        return response()->streamDownload(function () use ($couples) {
+            echo "\xEF\xBB\xBF";
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, [
+                'Nome completo do esposo', 'Nome completo da esposa', 'Responsável financeiro',
+                'CPF do responsável', 'Telefone/WhatsApp', 'E-mail', 'Congregação', 'Líder responsável',
+            ], ';', '"', '');
+
+            foreach ($couples->cursor() as $couple) {
+                $cpf = $couple->financial_responsible_cpf ?? '';
+                $cpf = preg_replace('/^(\d{3})(\d{3})(\d{3})(\d{2})$/', '$1.$2.$3-$4', $cpf);
+                $row = [
+                    $couple->partner_one_name, $couple->partner_two_name, $couple->financial_responsible_name,
+                    $cpf, $couple->phone, $couple->email, $couple->congregation, $couple->congregation_leader,
+                ];
+                fputcsv($handle, array_map(fn ($value) => $this->sanitizeCsvField((string) $value), $row), ';', '"', '');
+            }
+
+            fclose($handle);
+        }, "fichas-para-boletos-{$retreat->id}.csv", [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'no-store, private',
+        ]);
     }
 
     protected function enrollmentRow(Enrollment $enrollment): array

@@ -33,10 +33,11 @@ class StoreRetreatRequest extends FormRequest
                     }
                 },
             ],
-            'pix_key_type' => ['nullable', Rule::in(['cpf', 'cnpj', 'email', 'phone', 'random'])],
-            'pix_key' => ['nullable', 'string', 'max:255', 'required_with:pix_key_type'],
+            'payment_method' => ['sometimes', 'required', Rule::in(['pix', 'boleto'])],
+            'pix_key_type' => ['exclude_if:payment_method,boleto', 'nullable', Rule::in(['cpf', 'cnpj', 'email', 'phone', 'random'])],
+            'pix_key' => ['exclude_if:payment_method,boleto', 'nullable', 'string', 'max:255', 'required_with:pix_key_type'],
             'pix_beneficiary_name' => ['nullable', 'string', 'max:255'],
-            'receipt_whatsapp' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+() .-]+$/'],
+            'receipt_whatsapp' => ['required_if:payment_method,boleto', 'nullable', 'string', 'max:30', 'regex:/^[0-9+() .-]+$/'],
         ];
     }
 }

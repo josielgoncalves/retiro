@@ -15,7 +15,7 @@ Administradores do painel. `role` (`admin`|`operator`, `CHECK`), `active` (boole
 Um retiro. `status` (`draft`|`active`|`finished`|`archived`, `CHECK`), `CHECK (end_date >= start_date)`.
 
 ### `couples`
-Dados do casal. `notes` é administrativo — nunca exposto no portal público. Sem CPF ou outros documentos (fora do escopo, por decisão explícita).
+Dados do casal. Observações, responsável financeiro, CPF criptografado, congregação e líder responsável são dados administrativos.
 
 ### `enrollments`
 Inscrição de um casal em um retiro. `UNIQUE(retreat_id, couple_id)` — um casal não pode se inscrever duas vezes no mesmo retiro. `payment_mode` (`fixed`|`flexible`), `status` (`active`|`cancelled`, cancelamento preserva histórico). `total_amount_cents > 0` (`CHECK`).

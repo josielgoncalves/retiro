@@ -36,7 +36,7 @@ class Enrollment extends Model
 
     public function couple(): BelongsTo
     {
-        return $this->belongsTo(Couple::class);
+        return $this->belongsTo(Couple::class)->withTrashed();
     }
 
     public function installments(): HasMany

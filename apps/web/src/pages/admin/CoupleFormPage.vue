@@ -13,9 +13,24 @@
             <q-input v-model="form.phone" outlined label="Telefone *" hint="Formato internacional, ex: +55 11 91234-5678" :rules="[required]" />
             <q-input v-model="form.secondary_phone" outlined label="Telefone secundário" />
             <q-input v-model="form.email" outlined type="email" label="E-mail" />
+            <div class="text-subtitle1">Dados para emissão do boleto</div>
+            <q-input v-model="form.financial_responsible_name" outlined label="Responsável financeiro" maxlength="255" />
+            <q-input v-model="form.financial_responsible_cpf" outlined label="CPF do responsável" mask="###.###.###-##" unmasked-value inputmode="numeric" :rules="[validCpfLength]" />
+            <q-input v-model="form.congregation" outlined label="Congregação" maxlength="255" />
+            <q-input v-model="form.congregation_leader" outlined label="Líder responsável" maxlength="255" />
             <q-input v-model="form.notes" outlined type="textarea" label="Observações administrativas" hint="Visível apenas para a equipe, nunca para o casal" />
 
-            <div class="row justify-end q-gutter-sm">
+            <div class="row items-center q-gutter-sm">
+              <q-btn
+                v-if="isEditing"
+                flat
+                color="negative"
+                icon="person_remove"
+                label="Marcar desistência"
+                :loading="deleting"
+                @click="confirmWithdrawal"
+              />
+              <q-space />
               <q-btn flat label="Cancelar" to="/app/couples" />
               <q-btn type="submit" color="primary" unelevated label="Salvar" :loading="saving" />
             </div>
@@ -73,6 +88,7 @@ const $q = useQuasar();
 
 const isEditing = computed(() => route.params.id !== undefined);
 const saving = ref(false);
+const deleting = ref(false);
 
 interface EnrollmentSummary {
   id: number;
@@ -89,10 +105,18 @@ const form = reactive({
   secondary_phone: '',
   email: '',
   notes: '',
+  financial_responsible_name: '',
+  financial_responsible_cpf: '',
+  congregation: '',
+  congregation_leader: '',
 });
 
 function required(val: string) {
   return !!val || 'Campo obrigatório';
+}
+
+function validCpfLength(value: string | null) {
+  return !value || /^[0-9]{11}$/.test(value) || 'Informe os 11 dígitos do CPF.';
 }
 
 onMounted(async () => {
@@ -123,6 +147,32 @@ async function handleSubmit() {
     $q.notify({ type: 'negative', message: 'Não foi possível salvar o casal.' });
   } finally {
     saving.value = false;
+  }
+}
+
+function confirmWithdrawal() {
+  $q.dialog({
+    title: 'Confirmar desistência',
+    message: 'O casal será removido das listagens, as inscrições ativas serão canceladas e o histórico financeiro será preservado.',
+    cancel: true,
+    persistent: true,
+    ok: {
+      label: 'Marcar desistência',
+      color: 'negative',
+    },
+  }).onOk(() => void withdrawCouple());
+}
+
+async function withdrawCouple() {
+  deleting.value = true;
+  try {
+    await api.delete(`/couples/${route.params.id}`);
+    $q.notify({ type: 'positive', message: 'Desistência registrada com sucesso.' });
+    await router.push('/app/couples');
+  } catch {
+    $q.notify({ type: 'negative', message: 'Não foi possível registrar a desistência.' });
+  } finally {
+    deleting.value = false;
   }
 }
 </script>

@@ -25,4 +25,9 @@ class CouplePolicy
     {
         return true;
     }
+
+    public function delete(User $user): bool
+    {
+        return true;
+    }
 }

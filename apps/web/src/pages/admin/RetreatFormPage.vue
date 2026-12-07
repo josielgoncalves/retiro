@@ -53,10 +53,20 @@
 
         <q-separator />
         <div class="text-subtitle1 text-weight-medium">Informações de pagamento</div>
-        <q-select v-model="form.pix_key_type" outlined clearable label="Tipo da chave PIX" :options="pixKeyTypeOptions" emit-value map-options />
-        <q-input v-model="form.pix_key" outlined label="Chave PIX" />
-        <q-input v-model="form.pix_beneficiary_name" outlined label="Nome do favorecido" />
-        <q-input v-model="form.receipt_whatsapp" outlined label="WhatsApp para recebimento dos comprovantes" hint="Informe o DDD e o número" />
+        <q-select v-model="form.payment_method" outlined label="Forma de pagamento" :options="paymentMethodOptions" emit-value map-options />
+        <template v-if="form.payment_method === 'pix'">
+          <q-select v-model="form.pix_key_type" outlined clearable label="Tipo da chave PIX" :options="pixKeyTypeOptions" emit-value map-options />
+          <q-input v-model="form.pix_key" outlined label="Chave PIX" />
+          <q-input v-model="form.pix_beneficiary_name" outlined label="Nome do favorecido" />
+        </template>
+        <q-input
+          v-model="form.receipt_whatsapp"
+          outlined
+          type="tel"
+          :label="form.payment_method === 'boleto' ? 'WhatsApp para solicitação do boleto *' : 'WhatsApp para recebimento dos comprovantes'"
+          :rules="form.payment_method === 'boleto' ? [required] : []"
+          hint="Informe o DDD e o número"
+        />
 
         <div class="row justify-end q-gutter-sm">
           <q-btn flat label="Cancelar" to="/app/retreats" />
@@ -92,11 +102,17 @@ const form = reactive({
   location: '',
   status: 'draft',
   registration_open: true,
+  payment_method: 'pix',
   pix_key_type: null as string | null,
   pix_key: '',
   pix_beneficiary_name: '',
   receipt_whatsapp: '',
 });
+
+const paymentMethodOptions = [
+  { label: 'PIX', value: 'pix' },
+  { label: 'Boleto', value: 'boleto' },
+];
 
 const pixKeyTypeOptions = [
   { label: 'CPF', value: 'cpf' },
@@ -140,6 +156,7 @@ onMounted(async () => {
     form.location = retreat.location ?? '';
     form.status = retreat.status;
     form.registration_open = retreat.registration_open;
+    form.payment_method = retreat.payment_method ?? 'pix';
     form.pix_key_type = retreat.pix_key_type;
     form.pix_key = retreat.pix_key ?? '';
     form.pix_beneficiary_name = retreat.pix_beneficiary_name ?? '';

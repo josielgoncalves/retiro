@@ -21,6 +21,7 @@ class RetreatResource extends JsonResource
             'status' => $this->status,
             'cover_image_url' => app(RetreatMediaService::class)->coverUrl($this->resource),
             'pix_key_type' => $this->pix_key_type,
+            'payment_method' => $this->payment_method ?? 'pix',
             'pix_key' => $this->pix_key,
             'pix_beneficiary_name' => $this->pix_beneficiary_name,
             'receipt_whatsapp' => $this->receipt_whatsapp,

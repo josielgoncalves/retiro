@@ -34,7 +34,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
 
     Route::apiResource('retreats', RetreatController::class)->except(['destroy']);
-    Route::apiResource('couples', CoupleController::class)->except(['destroy']);
+    Route::apiResource('couples', CoupleController::class);
 
     Route::apiResource('enrollments', EnrollmentController::class)->except(['destroy']);
     Route::post('/installments/preview', [EnrollmentController::class, 'previewInstallments']);
@@ -57,6 +57,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/dashboard', DashboardController::class);
     Route::get('/reports/financial', [ReportController::class, 'financial']);
     Route::get('/reports/financial/export', [ReportController::class, 'financialExport']);
+    Route::get('/reports/billing/export', [ReportController::class, 'billingExport']);
 
     Route::get('/users', [UserController::class, 'index']);
     Route::post('/users', [UserController::class, 'store']);

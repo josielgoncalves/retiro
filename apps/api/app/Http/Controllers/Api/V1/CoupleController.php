@@ -5,14 +5,19 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Couple\StoreCoupleRequest;
 use App\Http\Requests\Couple\UpdateCoupleRequest;
+use App\Http\Resources\CoupleDetailResource;
 use App\Http\Resources\CoupleResource;
 use App\Models\Couple;
+use App\Models\Enrollment;
+use App\Services\AuditLogger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class CoupleController extends Controller
 {
+    public function __construct(protected AuditLogger $auditLogger) {}
+
     public function index(Request $request)
     {
         $this->authorize('viewAny', Couple::class);
@@ -80,7 +85,7 @@ class CoupleController extends Controller
     {
         $this->authorize('view', $couple);
 
-        return new CoupleResource($couple);
+        return new CoupleDetailResource($couple);
     }
 
     public function update(UpdateCoupleRequest $request, Couple $couple)
@@ -88,5 +93,31 @@ class CoupleController extends Controller
         $couple->update($request->validated());
 
         return new CoupleResource($couple);
+    }
+
+    public function destroy(Couple $couple)
+    {
+        $this->authorize('delete', $couple);
+
+        $before = $couple->toArray();
+
+        DB::transaction(function () use ($couple) {
+            $activeEnrollments = $couple->enrollments()
+                ->where('status', Enrollment::STATUS_ACTIVE);
+
+            $activeEnrollmentIds = (clone $activeEnrollments)->pluck('id');
+
+            DB::table('portal_access_tokens')
+                ->whereIn('enrollment_id', $activeEnrollmentIds)
+                ->whereNull('revoked_at')
+                ->update(['revoked_at' => now()]);
+
+            $activeEnrollments->update(['status' => Enrollment::STATUS_CANCELLED]);
+            $couple->delete();
+        });
+
+        $this->auditLogger->log('couple.deleted', $couple, $before, $couple->toArray());
+
+        return response()->noContent();
     }
 }
