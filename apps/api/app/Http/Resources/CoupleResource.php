@@ -16,6 +16,7 @@ class CoupleResource extends JsonResource
             'phone' => $this->phone,
             'secondary_phone' => $this->secondary_phone,
             'email' => $this->email,
+            'billing_details_complete' => $this->resource->hasCompleteBillingDetails(),
             'notes' => $this->notes,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

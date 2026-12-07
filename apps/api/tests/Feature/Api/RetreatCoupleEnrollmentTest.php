@@ -52,7 +52,7 @@ class RetreatCoupleEnrollmentTest extends TestCase
 
     public function test_billing_details_are_saved_and_cpf_is_only_returned_in_couple_detail(): void
     {
-        $couple = Couple::factory()->create();
+        $couple = Couple::factory()->create(['email' => 'maria@example.com']);
         $details = [
             'financial_responsible_name' => 'Maria Silva',
             'financial_responsible_cpf' => '01234567890',
@@ -60,7 +60,10 @@ class RetreatCoupleEnrollmentTest extends TestCase
             'congregation_leader' => 'Ana Silva',
         ];
 
-        $this->actingAs($this->admin)
+        $this->actingAs($this->admin)->getJson('/api/v1/couples')
+            ->assertJsonPath('data.0.billing_details_complete', false);
+
+        $this
             ->patchJson("/api/v1/couples/{$couple->id}", $details)
             ->assertOk();
 
@@ -68,7 +71,12 @@ class RetreatCoupleEnrollmentTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data', fn (array $data) => array_intersect_key($data, $details) === $details);
 
-        $this->getJson('/api/v1/couples')->assertOk()->assertJsonMissingPath('data.0.financial_responsible_cpf');
+        $this->getJson('/api/v1/couples')->assertOk()
+            ->assertJsonPath('data.0.billing_details_complete', true)
+            ->assertJsonMissingPath('data.0.financial_responsible_cpf');
+
+        $couple->update(['congregation' => null, 'congregation_leader' => null]);
+        $this->getJson('/api/v1/couples')->assertJsonPath('data.0.billing_details_complete', true);
         $this->assertNotSame($details['financial_responsible_cpf'], $couple->refresh()->getRawOriginal('financial_responsible_cpf'));
     }
 

@@ -50,6 +50,13 @@
       @request="onRequest"
       @row-click="(_, row) => router.push(`/app/couples/${row.id}`)"
     >
+      <template #body-cell-billing_details_complete="props">
+        <q-td :props="props">
+          <q-badge :color="props.value ? 'positive' : 'grey-8'">
+            {{ props.value ? 'Completa' : 'Incompleta' }}
+          </q-badge>
+        </q-td>
+      </template>
       <template #body-cell-actions="props">
         <q-td :props="props">
           <q-btn
@@ -79,6 +86,7 @@ interface Couple {
   partner_two_name: string;
   phone: string;
   email: string | null;
+  billing_details_complete: boolean;
 }
 
 const router = useRouter();
@@ -99,6 +107,7 @@ const columns = [
   { name: 'partner_two_name', label: 'Parceiro 2', field: 'partner_two_name', align: 'left' as const, sortable: true },
   { name: 'phone', label: 'Telefone', field: 'phone', align: 'left' as const },
   { name: 'email', label: 'E-mail', field: 'email', align: 'left' as const },
+  { name: 'billing_details_complete', label: 'Ficha para boleto', field: 'billing_details_complete', align: 'left' as const },
   { name: 'actions', label: '', field: 'id', align: 'right' as const },
 ];
 

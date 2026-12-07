@@ -27,4 +27,14 @@ class Couple extends Model
     {
         return $this->hasMany(Enrollment::class);
     }
+
+    public function hasCompleteBillingDetails(): bool
+    {
+        return filled($this->partner_one_name)
+            && filled($this->partner_two_name)
+            && filled($this->phone)
+            && filled($this->email)
+            && filled($this->financial_responsible_name)
+            && filled($this->financial_responsible_cpf);
+    }
 }
