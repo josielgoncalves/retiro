@@ -138,7 +138,7 @@ describe('PortalPage', () => {
         ? { data: [] }
         : {
             data: {
-              couple: { partner_one_name: 'Ana', partner_two_name: 'João' },
+              couple: { partner_one_name: 'Ana Silva', partner_two_name: 'João Souza' },
               retreat: {
                 name: 'Retiro 2027', start_date: null, end_date: null, location: null,
                 cover_image_url: 'https://retiro.example/cover.jpg', pix_key_type: null,

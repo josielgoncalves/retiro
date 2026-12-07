@@ -26,7 +26,7 @@
 
       <div class="text-center q-mb-md">
         <div class="text-h6 font-heading text-primary">
-          Olá, <span class="notranslate" translate="no">{{ data.couple.partner_one_name }} &amp; {{ data.couple.partner_two_name }}</span>!
+          Olá, <span class="notranslate" translate="no">{{ firstName(data.couple.partner_one_name) }} &amp; {{ firstName(data.couple.partner_two_name) }}</span>!
         </div>
         <div class="text-muted notranslate" translate="no">{{ data.retreat.name }}</div>
         <div v-if="data.retreat.start_date" class="text-caption text-muted notranslate" translate="no">
@@ -235,6 +235,10 @@ const progressLabel = computed(() => {
   const pct = Math.round(progressValue.value * 100);
   return `${pct}% quitado`;
 });
+
+function firstName(name: string) {
+  return name.trim().split(/\s+/)[0] ?? '';
+}
 
 async function copyPixKey() {
   if (!data.value?.retreat.pix_key) return;
