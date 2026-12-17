@@ -33,6 +33,10 @@ class CoupleController extends Controller
             });
         }
 
+        if (in_array($billing = $request->string('billing_details')->value(), ['complete', 'incomplete'], true)) {
+            $query->billingComplete($billing === 'complete');
+        }
+
         $retreatId = $request->integer('retreat_id');
         $paymentMode = $request->string('payment_mode')->value();
         $financialStatus = $request->string('financial_status')->value();

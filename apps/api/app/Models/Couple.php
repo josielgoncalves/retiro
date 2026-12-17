@@ -28,6 +28,30 @@ class Couple extends Model
         return $this->hasMany(Enrollment::class);
     }
 
+    public const BILLING_FIELDS = [
+        'partner_one_name', 'partner_two_name', 'phone', 'email',
+        'financial_responsible_name', 'financial_responsible_cpf',
+    ];
+
+    public function scopeBillingComplete($query, bool $complete = true)
+    {
+        foreach (self::BILLING_FIELDS as $field) {
+            $complete
+                ? $query->whereNotNull($field)->whereRaw("trim({$field}) <> ''")
+                : null;
+        }
+
+        if (! $complete) {
+            $query->where(function ($q) {
+                foreach (self::BILLING_FIELDS as $field) {
+                    $q->orWhereNull($field)->orWhereRaw("trim({$field}) = ''");
+                }
+            });
+        }
+
+        return $query;
+    }
+
     public function hasCompleteBillingDetails(): bool
     {
         return filled($this->partner_one_name)

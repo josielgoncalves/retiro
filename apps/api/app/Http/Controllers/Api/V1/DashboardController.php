@@ -42,6 +42,10 @@ class DashboardController extends Controller
             ->filter(fn (Installment $i) => $i->status() === Installment::STATUS_OVERDUE)
             ->sum(fn (Installment $i) => $i->balanceCents());
 
+        $completeBillingCount = \App\Models\Couple::billingComplete()
+            ->whereIn('id', $enrollments->pluck('couple_id'))
+            ->count();
+
         $lastPayments = \App\Models\Payment::whereIn('enrollment_id', $enrollments->pluck('id'))
             ->whereNull('reversed_at')
             ->with(['enrollment.couple', 'createdBy'])
@@ -66,6 +70,7 @@ class DashboardController extends Controller
                 'balance_cents' => max(0, $totalContracted - $totalReceived),
                 'settled_enrollments_count' => $settledCount,
                 'enrollments_with_balance_count' => $enrollments->count() - $settledCount,
+                'complete_billing_couples_count' => $completeBillingCount,
                 'total_overdue_cents' => (int) $overdueCents,
                 'receipts_by_month' => $receiptsByMonth,
                 'last_payments' => PaymentResource::collection($lastPayments),

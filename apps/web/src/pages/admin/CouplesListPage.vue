@@ -25,6 +25,19 @@
       </div>
       <div class="col-6 col-md-4">
         <q-select
+          v-model="billingFilter"
+          outlined
+          dense
+          clearable
+          emit-value
+          map-options
+          :options="billingOptions"
+          label="Cadastro"
+          @update:model-value="load"
+        />
+      </div>
+      <div class="col-6 col-md-4">
+        <q-select
           v-model="modeFilter"
           outlined
           dense
@@ -95,7 +108,13 @@ const loading = ref(false);
 const search = ref('');
 const retreatFilter = ref<number | null>(null);
 const modeFilter = ref<string | null>(null);
+const billingFilter = ref<string | null>(null);
 const retreatOptions = ref<Array<{ label: string; value: number }>>([]);
+
+const billingOptions = [
+  { label: 'Completo', value: 'complete' },
+  { label: 'Incompleto', value: 'incomplete' },
+];
 
 const modeOptions = [
   { label: 'Fixa', value: 'fixed' },
@@ -131,6 +150,7 @@ async function load() {
         search: search.value || undefined,
         retreat_id: retreatFilter.value || undefined,
         payment_mode: modeFilter.value || undefined,
+        billing_details: billingFilter.value || undefined,
         page: pagination.value.page,
         per_page: pagination.value.rowsPerPage,
       },

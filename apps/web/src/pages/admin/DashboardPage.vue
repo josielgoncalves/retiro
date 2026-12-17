@@ -40,6 +40,9 @@
           <StatCard label="Inscrições com saldo" :value="String(data.enrollments_with_balance_count)" icon="pending" />
         </div>
         <div class="col-6 col-md-3">
+          <StatCard label="Cadastro completo" :value="`${data.complete_billing_couples_count} de ${data.active_enrollments_count}`" icon="assignment_turned_in" color="positive" />
+        </div>
+        <div class="col-6 col-md-3">
           <StatCard label="Vencido (parcelas fixas)" :value="formatCents(data.total_overdue_cents)" icon="warning" color="negative" />
         </div>
       </div>
@@ -103,6 +106,7 @@ interface DashboardData {
   balance_cents: number;
   settled_enrollments_count: number;
   enrollments_with_balance_count: number;
+  complete_billing_couples_count: number;
   total_overdue_cents: number;
   receipts_by_month: Record<string, number>;
   last_payments: Array<{ id: number; amount_cents: number; paid_at: string; payment_method: string }>;
